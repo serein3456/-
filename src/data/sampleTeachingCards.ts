@@ -7,37 +7,94 @@ import type { TeachingCard } from '../store/types';
 export const sampleTeachingCards: TeachingCard[] = [
   {
     type: 'core',
-    title: '确定目标积分顺序',
-    text: '原积分顺序为 dx → dy → dz（从外到内）。现在我们要换序为 dz → dy → dx。首先需要分析积分区域的边界条件。',
-    formula: '\\int_0^1 dx \\int_0^x dy \\int_0^y dz \\Rightarrow \\int_?^? dz \\int_?^? dy \\int_?^? dx',
-    highlight3D: ['outer-boundary'],
+    method: 'projection',
+    title: '',
+    text: `1. 核心思想：穿针引线与降维打击
+
+投影法的本质是将三重积分 $ \iiint_\Omega f(x,y,z) dV $ 拆分成内层的一个定积分和外层的一个二重积分。
+
+从内（一维路径）：固定两个坐标，看第三个坐标的积分路径（一根穿透立体的针）。
+
+到外（二维阴影）：把整个三维立体压扁，投射到一个二维平面上（寻找这根针可以移动的所有范围）。
+
+2. 三步走讲解逻辑（以先对 $z$ 积分，再对 $x, y$ 积分为例）
+
+第一步：内层积分 —— “穿针引线”找上下曲面（确定 $z$ 的范围）
+
+这是“从内到外”的第一环，我们的目标是确定最里面积分号的上下限。
+
+动作：在立体图形 $\Omega$ 的正下方，任意取一点 $(x, y)$。假装你手里有一根无限长的针，沿着平行于 $z$ 轴的方向，从下往上穿透这个立体。
+
+判断：
+- 进点（下限）：针尖刚接触到立体边界的那个面，求出它的方程 $z = z_1(x, y)$。
+- 出点（上限）：针尖离开立体边界的那个面，求出它的方程 $z = z_2(x, y)$。
+
+结论：内层积分的范围就是 $[z_1(x, y), z_2(x, y)]$。
+
+此时，最内层的积分已经构建完毕：
+
+$ \int_{z_1(x,y)}^{z_2(x,y)} f(x,y,z) dz $
+
+第二步：外层积分 —— “高维投影”找二维区域（确定 $D_{xy}$）
+
+内层的 $z$ 已经被“积分”掉了，现在立体图形被“压扁”了，我们需要确定外层二重积分的范围。
+
+动作：用一束平行于 $z$ 轴的光，从上往下照向这个立体图形 $\Omega$。
+
+判断：立体图形在 $xOy$ 平面上留下的最大阴影区域，就是我们要找的投影区域 $D_{xy}$。
+
+结论：积分变成了二维形式：
+
+$ \iint_{D_{xy}} \left( \int_{z_1}^{z_2} f(x,y,z) dz \right) dx dy $
+
+第三步：彻底展开 —— 拆解二重积分（确定 $x, y$ 的范围）
+
+既然已经降维到了 $xOy$ 平面上的二重积分 $D_{xy}$，接下来就是常规操作了（这里通常是“先外后中间”）。
+
+动作：在二维平面上再次进行投影或切片（比如选用 $X$-型区域）。
+
+判断：
+- 找到阴影区域在 $x$ 轴上的绝对最左和最右端点 $[a, b]$，这是最外层的常数限。
+- 然后在这两个端点之间，画一条平行于 $y$ 轴的线，找到区域的下边界 $y = y_1(x)$ 和上边界 $y = y_2(x)$。
+
+最终表达式：
+
+$$
+\int_{a}^{b} dx \int_{y_1(x)}^{y_2(x)} dy \int_{z_1(x,y)}^{z_2(x,y)} f(x,y,z) dz
+$$`,
+    formula: '',
+    highlight3D: ['inner-axis'],
   },
   {
     type: 'core',
-    title: '内层积分限（穿线法）',
-    text: '从 z 轴正方向看，固定点 (x, y)，z 的范围从 0 到 y。换序后，z 成为最外层变量，范围是 [0, 1]。',
-    formula: 'z \\in [0, 1]',
-    highlight3D: ['z-axis', 'z-bounds'],
+    method: 'projection',
+    title: '第二步：二维投影',
+    text: '把三维区域沿内层变量方向压扁，在对应平面上找到二维投影区域，并写出它的边界。',
+    formula: '',
+    highlight3D: ['projection-plane'],
   },
   {
     type: 'core',
-    title: '中层积分限（面投影）',
-    text: '固定 z 后，在 xy 平面上投影。y 的范围从 z 到 1（因为 z ≤ y ≤ 1）。',
-    formula: 'y \\in [z, 1]',
-    highlight3D: ['xy-plane', 'y-bounds'],
+    method: 'projection',
+    title: '第三步：中层积分',
+    text: '固定内层变量后，在投影/截面平面上继续确定中层变量的范围。',
+    formula: '',
+    highlight3D: ['middle-axis'],
   },
   {
     type: 'core',
-    title: '外层积分限（点投影）',
-    text: '固定 (y, z) 后，x 的范围从 y 到 1（因为 y ≤ x ≤ 1）。',
-    formula: 'x \\in [y, 1]',
-    highlight3D: ['x-axis', 'x-bounds'],
+    method: 'projection',
+    title: '第四步：外层积分',
+    text: '固定内层与中层变量后，确定最外层变量的整体取值范围。',
+    formula: '',
+    highlight3D: ['outer-axis'],
   },
   {
     type: 'core',
-    title: '最终表达式',
-    text: '换序后的三重积分表达式如下。注意积分限的变化：原来依赖外层变量的内层限，现在变成了常数或仅依赖更内层变量。',
-    formula: '\\int_0^1 dz \\int_z^1 dy \\int_y^1 dx = \\frac{1}{6}',
+    method: 'projection',
+    title: '第五步：最终表达式',
+    text: '根据新的积分顺序组装完整结果；注意积分顺序不一样时，层级文字与变量顺序也要同步变化。',
+    formula: '',
     highlight3D: [],
   },
 ];

@@ -12,6 +12,9 @@ interface AppStore {
   highlightObjects: string[];
   activeProjection: 'xy' | 'yz' | 'xz' | null;
   variableOrder: string[];
+  sectionMode: 'none' | 'projection' | 'section';
+  sliceValue: number;
+  sliceRange: { min: number; max: number };
   isGenerating: boolean;
   generationError: string | null;
   teachingCards: TeachingCard[];
@@ -28,6 +31,9 @@ interface AppStore {
   setHighlightObjects: (objects: string[]) => void;
   setActiveProjection: (proj: 'xy' | 'yz' | 'xz' | null) => void;
   setVariableOrder: (order: string[]) => void;
+  setSectionMode: (mode: 'none' | 'projection' | 'section') => void;
+  setSliceValue: (value: number) => void;
+  setSliceRange: (range: { min: number; max: number }) => void;
   setIsGenerating: (loading: boolean) => void;
   setGenerationError: (error: string | null) => void;
   setTeachingCards: (cards: TeachingCard[]) => void;
@@ -47,6 +53,9 @@ export const useAppStore = create<AppStore>((set) => ({
   highlightObjects: [],
   activeProjection: null,
   variableOrder: [],
+  sectionMode: 'none',
+  sliceValue: 0,
+  sliceRange: { min: 0, max: 1 },
   isGenerating: false,
   generationError: null,
   teachingCards: [],
@@ -62,6 +71,9 @@ export const useAppStore = create<AppStore>((set) => ({
   setHighlightObjects: (objects) => set({ highlightObjects: objects }),
   setActiveProjection: (proj) => set({ activeProjection: proj }),
   setVariableOrder: (order) => set({ variableOrder: order }),
+  setSectionMode: (mode) => set({ sectionMode: mode }),
+  setSliceValue: (value) => set({ sliceValue: value }),
+  setSliceRange: (range) => set({ sliceRange: range }),
   setIsGenerating: (loading) => set({ isGenerating: loading }),
   setGenerationError: (error) => set({ generationError: error }),
   setTeachingCards: (cards) => set({ teachingCards: cards }),
@@ -82,5 +94,8 @@ export const useAppStore = create<AppStore>((set) => ({
     isOutputBoxVisible: false,
     highlightObjects: [],
     activeProjection: null,
+    sectionMode: 'none',
+    sliceValue: 0,
+    sliceRange: { min: 0, max: 1 },
   }),
 }));

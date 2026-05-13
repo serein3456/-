@@ -21,7 +21,7 @@ function DragSortArea() {
   return (
     <div className="space-y-2">
       <label className="block text-sm font-medium text-gray-700">
-        拖拽调整积分顺序（从外到内）：
+        拖拽调整积分顺序（从内到外）：
       </label>
       <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={variableOrder} strategy={rectSortingStrategy}>
@@ -34,7 +34,7 @@ function DragSortArea() {
       </DndContext>
       <p className="text-xs text-gray-400">
         当前顺序：{variableOrder.map((v) => `d${v}`).join(' → ')}
-        （从外层到内层）
+        （从内层到外层）
       </p>
     </div>
   );

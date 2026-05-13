@@ -35,6 +35,11 @@ function GeometryRenderer() {
   const groupRef = useRef<THREE.Group>(null);
   const parsedIntegral = useAppStore((s) => s.parsedIntegral);
   const highlightObjects = useAppStore((s) => s.highlightObjects);
+  const sectionMode = useAppStore((s) => s.sectionMode);
+  const sliceValue = useAppStore((s) => s.sliceValue);
+  const variableOrder = useAppStore((s) => s.variableOrder);
+
+  const innerVariable = (variableOrder[0] === 'x' || variableOrder[0] === 'y' || variableOrder[0] === 'z') ? variableOrder[0] : 'z';
 
   const faceGeometries = useMemo(() => {
     if (!parsedIntegral) return null;
@@ -80,14 +85,29 @@ function GeometryRenderer() {
       const isHighlighted = highlightedFaces.has(index);
       const shouldHighlight = hasHighlight && (anyFaceHighlighted ? isHighlighted : true);
 
+      const vertices = faceGeom.surface.getAttribute('position');
+      let sectionHit = false;
+      if (sectionMode === 'section' && vertices) {
+        for (let i = 0; i < vertices.count; i += 1) {
+          const x = vertices.getX(i);
+          const y = vertices.getY(i);
+          const z = vertices.getZ(i);
+          const axisVal = innerVariable === 'x' ? x : innerVariable === 'y' ? y : z;
+          if (Math.abs(axisVal - sliceValue) < 0.06) {
+            sectionHit = true;
+            break;
+          }
+        }
+      }
+
       const surfMat = new THREE.MeshPhysicalMaterial({
-        color: shouldHighlight ? HIGHLIGHT_SURFACE_COLORS[index] : DEFAULT_COLOR,
+        color: sectionHit ? '#f43f5e' : (shouldHighlight ? HIGHLIGHT_SURFACE_COLORS[index] : DEFAULT_COLOR),
         transparent: true,
-        opacity: shouldHighlight ? 0.5 : 0.25,
+        opacity: sectionHit ? 0.65 : (shouldHighlight ? 0.5 : 0.25),
         side: THREE.DoubleSide,
         depthWrite: false,
-        emissive: shouldHighlight ? HIGHLIGHT_SURFACE_COLORS[index] : '#000000',
-        emissiveIntensity: shouldHighlight ? 0.2 : 0,
+        emissive: sectionHit ? '#f43f5e' : (shouldHighlight ? HIGHLIGHT_SURFACE_COLORS[index] : '#000000'),
+        emissiveIntensity: sectionHit ? 0.35 : (shouldHighlight ? 0.2 : 0),
       });
       const surfObj = new THREE.Mesh(faceGeom.surface, surfMat);
       group.add(surfObj);
@@ -100,7 +120,7 @@ function GeometryRenderer() {
       const wireObj = new THREE.LineSegments(faceGeom.wireframe, wireMat);
       group.add(wireObj);
     });
-  }, [faceGeometries, highlightObjects]);
+  }, [faceGeometries, highlightObjects, sectionMode, sliceValue, innerVariable]);
 
   if (!parsedIntegral) return null;
 

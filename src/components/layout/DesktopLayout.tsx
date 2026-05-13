@@ -6,7 +6,21 @@ import TeachingPanel from '../teaching/TeachingPanel';
 import QuestionInput from '../teaching/QuestionInput';
 import OutputBox from '../teaching/OutputBox';
 import { useAppStore } from '../../store/useAppStore';
-import { generateTeachingSteps, buildIntegralContext, askQuestion } from '../../services/llmService';
+import { buildIntegralContext, askQuestion } from '../../services/llmService';
+import type { TeachingCard } from '../../store/types';
+
+const METHOD_CONFIG = {
+  projection: {
+    title: '投影法',
+    cardTitle: '确定投影平面',
+    text: '换序时，先确定最内层变量对应方向的投影区域。外层两个变量组成的二重积分，就是在这个投影出来的区域上进行的。',
+  },
+  section: {
+    title: '截面法',
+    cardTitle: '截面法',
+    text: '这里是截面法教学内容，后续修改。',
+  },
+} as const;
 
 function DesktopLayout() {
   const parsedIntegral = useAppStore((s) => s.parsedIntegral);
@@ -35,8 +49,9 @@ function DesktopLayout() {
     });
   }, [rawInput, parsedIntegral, variableOrder]);
 
-  // 开始换序 - 调用 LLM 生成教学步骤
-  const handleStartTeaching = async () => {
+  // 根据用户点击的按钮，生成对应的教学卡片。
+  // 为什么要复用同一个入口：投影法和截面法只是展示内容不同，进入教学页的流程可以共用，代码更简单。
+  const handleStartTeaching = async (mode: 'projection' | 'section') => {
     if (!parsedIntegral) return;
 
     setIsGenerating(true);
@@ -46,7 +61,19 @@ function DesktopLayout() {
       const context = getContext();
       if (!context) return;
 
-      const cards = await generateTeachingSteps(context);
+      const config = METHOD_CONFIG[mode];
+      const cards: TeachingCard[] = [
+        {
+          type: 'core',
+          method: mode,
+          title: config.cardTitle,
+          text: config.text,
+          formula: '',
+          highlight3D: [],
+          meta: mode === 'projection' ? { innerVariable: variableOrder[0] as 'x' | 'y' | 'z' } : undefined,
+        },
+      ];
+
       setTeachingCards(cards);
       setCurrentStep(0);
       setAppFlow('teaching');
@@ -113,39 +140,42 @@ function DesktopLayout() {
             {/* 拖拽排序区域 */}
             {parsedIntegral && <DragSortArea />}
 
-            {/* 开始换序按钮 */}
+            {/* 教学入口按钮 */}
             {parsedIntegral && (
               <div className="space-y-2">
-                <button
-                  onClick={handleStartTeaching}
-                  disabled={isGenerating}
-                  className="
-                    w-full py-3 rounded-lg font-medium text-white
-                    bg-gradient-to-r from-blue-500 to-blue-600
-                    hover:from-blue-600 hover:to-blue-700
-                    disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed
-                    shadow-md hover:shadow-lg
-                    transition-all duration-200
-                    flex items-center justify-center gap-2
-                  "
-                >
-                  {isGenerating ? (
-                    <>
-                      <svg className="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                      </svg>
-                      正在生成教学步骤...
-                    </>
-                  ) : (
-                    <>
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                      </svg>
-                      开始换序
-                    </>
-                  )}
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => handleStartTeaching('projection')}
+                    disabled={isGenerating}
+                    className="
+                      w-full py-3 rounded-lg font-medium text-white
+                      bg-gradient-to-r from-blue-500 to-blue-600
+                      hover:from-blue-600 hover:to-blue-700
+                      disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed
+                      shadow-md hover:shadow-lg
+                      transition-all duration-200
+                      flex items-center justify-center gap-2
+                    "
+                  >
+                    {isGenerating ? '生成中...' : '投影法'}
+                  </button>
+
+                  <button
+                    onClick={() => handleStartTeaching('section')}
+                    disabled={isGenerating}
+                    className="
+                      w-full py-3 rounded-lg font-medium text-white
+                      bg-gradient-to-r from-emerald-500 to-emerald-600
+                      hover:from-emerald-600 hover:to-emerald-700
+                      disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed
+                      shadow-md hover:shadow-lg
+                      transition-all duration-200
+                      flex items-center justify-center gap-2
+                    "
+                  >
+                    {isGenerating ? '生成中...' : '截面法'}
+                  </button>
+                </div>
 
                 {errorMsg && (
                   <p className="text-sm text-red-500 text-center">{errorMsg}</p>

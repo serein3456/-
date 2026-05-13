@@ -83,7 +83,10 @@ function IntegralInput() {
     try {
       const parsed = parseLatexIntegral(rawInput);
       setParsedIntegral(parsed);
-      setVariableOrder(parsed.variables);
+      // 这里把拖拽数组统一定义成“从内到外”顺序。
+      // 为什么要反转：解析器读出来的原始顺序通常是从外到内；但页面拖拽和后续教学都要按内层先、外层后理解。
+      // 例如 [z, y, x] 表示先对 z 积分，再对 y 积分，最后对 x 积分。
+      setVariableOrder([...parsed.variables].reverse());
     } catch (err) {
       const message = err instanceof Error ? err.message : '解析失败，请检查输入格式';
       setError(message);

@@ -28,14 +28,16 @@ function TeachingCard({ card }: TeachingCardProps) {
           inline-block px-2 py-0.5 text-xs font-medium rounded mb-2
           ${card.type === 'core' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600'}
         `}>
-          {card.type === 'core' ? '核心步骤' : '补充说明'}
+          {card.method === 'projection' ? '投影法' : card.method === 'section' ? '截面法' : '核心步骤'}
         </span>
       )}
 
       {/* 标题 */}
-      <h3 className="text-base font-semibold text-gray-800 mb-2">
-        {card.title}
-      </h3>
+      {!card.hiddenTitle && card.title ? (
+        <h3 className="text-base font-semibold text-gray-800 mb-2">
+          {card.title}
+        </h3>
+      ) : null}
 
       {/* Markdown + LaTeX 渲染内容 */}
       <MarkdownRenderer content={fullContent} />
